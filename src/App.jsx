@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import AddStudentForm from "./AddStudentForm";
 import "./App.css";
 
 const studentsData = [
@@ -58,11 +59,19 @@ const menuItems = [
 ];
 
 function App() {
+    const [students, setStudents] = useState(() => {
+    const saved = localStorage.getItem("students");
+    return saved ? JSON.parse(saved) : studentsData;
+  });
+
+  useEffect(() => {
+    localStorage.setItem("students", JSON.stringify(students));
+  }, [students]);
   const [activePage, setActivePage] = useState("Dashboard");
   const [search, setSearch] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const filteredStudents = studentsData.filter((student) => {
+  const filteredStudents = students.filter((student) => {
     const text = search.toLowerCase();
 
     return (
@@ -124,20 +133,6 @@ function App() {
           ))}
 
         </nav>
-
-        <div className="sidebar-bottom">
-
-          <button className="nav-item">
-            <span className="nav-icon">⚙</span>
-            Settings
-          </button>
-
-          <button className="nav-item logout">
-            <span className="nav-icon">↪</span>
-            Logout
-          </button>
-
-        </div>
 
       </aside>
 
@@ -231,6 +226,7 @@ function App() {
               students={filteredStudents}
               search={search}
               setSearch={setSearch}
+              onAdd={(s) => setStudents([...students, s])}
             />
           )}
 
@@ -239,19 +235,18 @@ function App() {
           )}
 
           {activePage === "Attendance" && (
-            <AttendancePage />
+            <AttendancePage students={students} />
           )}
 
           {activePage === "Results" && (
-            <ResultsPage />
+            <ResultsPage students={students} />
           )}
 
         </section>
 
-
-        <footer>
-          © 2026 Student Dashboard. All rights reserved.
-        </footer>
+      <footer>
+         © 2026 Practice project by Meerab Sajjad. All data is sample data.
+      </footer>
 
       </main>
 
@@ -287,7 +282,7 @@ function Dashboard({ students, changePage }) {
 
         </div>
 
-        <button className="add-student">
+        <button className="add-student" onClick={() => changePage("Students")}>
           <span>＋</span>
           Add Student
         </button>
@@ -818,6 +813,7 @@ function StudentsPage({
   students,
   search,
   setSearch,
+  onAdd,
 }) {
   return (
     <div className="page-card">
@@ -841,10 +837,7 @@ function StudentsPage({
         </div>
 
 
-        <button className="add-student">
-          <span>＋</span>
-          Add Student
-        </button>
+        <AddStudentForm onAdd={onAdd} />
 
       </div>
 
@@ -957,7 +950,7 @@ function CoursesPage() {
    ATTENDANCE PAGE
 ===================================================== */
 
-function AttendancePage() {
+function AttendancePage({ students }) {
   return (
     <div className="page-card">
 
@@ -1046,7 +1039,7 @@ function AttendancePage() {
 
           <tbody>
 
-            {studentsData.map((student) => (
+            {students.map((student) => (
 
               <tr key={student.id}>
 
@@ -1121,7 +1114,7 @@ function AttendancePage() {
    RESULTS PAGE
 ===================================================== */
 
-function ResultsPage() {
+function ResultsPage({ students }) {
   return (
     <div className="page-card">
 
@@ -1157,7 +1150,7 @@ function ResultsPage() {
 
           <tbody>
 
-            {studentsData.map((student) => (
+            {students.map((student) => (
 
               <tr key={student.id}>
 
